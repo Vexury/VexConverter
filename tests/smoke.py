@@ -116,6 +116,12 @@ def cases(fx: Path, ffmpeg: bool, ocr: bool) -> list:
     return c
 
 
+def check_section(f: Path) -> None:
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)],
+                               capture_output=True, text=True, check=True).stdout)
+    assert 6 <= dur <= 10, f"section is {dur:.1f}s, expected about 7s"
+
+
 def main() -> int:
     for p in ["pillow", "pillow-heif", "pymupdf", "markdown", "mammoth", "yt-dlp"]:
         print(f"{p}=={md.version(p)}")
@@ -147,15 +153,21 @@ def main() -> int:
             traceback.print_exc(limit=3)
 
     if NET and ffmpeg:
-        d = out / "url"
-        d.mkdir()
-        try:
-            url.convert("https://www.youtube.com/watch?v=jNQXAC9IVRw", "mp4", {"max_height": 240}, d, "o")
-            print("OK   url ->mp4")
-        except Exception:
-            failed.append("url ->mp4")
-            print("FAIL url ->mp4")
-            traceback.print_exc(limit=3)
+        for name, opts, check in [
+            ("url ->mp4",         {"max_height": 240},                                         None),
+            ("url ->mp4 section", {"max_height": 240, "trim_start": "5", "trim_end": "0:12"}, check_section),
+        ]:
+            d = out / name.replace(" ", "_").replace(">", "")
+            d.mkdir()
+            try:
+                f = url.convert("https://www.youtube.com/watch?v=jNQXAC9IVRw", "mp4", dict(opts), d, "o")
+                if check:
+                    check(f)
+                print(f"OK   {name}")
+            except Exception:
+                failed.append(name)
+                print(f"FAIL {name}")
+                traceback.print_exc(limit=3)
 
     print()
     if skipped:

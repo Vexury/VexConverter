@@ -19,7 +19,7 @@ bin/vexc.sh <file_or_url>
 The launcher creates a virtual environment and installs dependencies on first run. The tool detects the input type automatically, lists the available output formats, and prompts you to choose. Depending on the format, you will be offered additional options:
 
 - **Dimensions** — `1920x1080`, `1920`, `x1080`, or `60%` (images and video)
-- **Trim** — start and end time in seconds or `HH:MM:SS` (video and audio)
+- **Trim** — start and end time in seconds or `HH:MM:SS` (video, audio, and URL)
 - **Speed** — playback speed multiplier, e.g. `0.5` or `2.0` (video and audio)
 - **Strip audio** — remove the audio track from a video output
 - **Resolution** — max download resolution for URL video, e.g. `1080`, `720` (URL)
@@ -132,6 +132,8 @@ Input: any URL supported by yt-dlp (YouTube, Vimeo, and many more)
 | wav | Audio only |
 | flac | Audio only, lossless |
 | opus | Audio only |
+
+With a start or end time, only that section is downloaded. Cuts land on the nearest keyframe, so the clip can start a few seconds early.
 
 ## Building a standalone executable
 

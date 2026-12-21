@@ -152,11 +152,11 @@ def prompt_options(fmt: str, input_type: str, input_path: str = "") -> dict:
         raw = input("  Dimensions WxH [original]: ").strip()
         if raw:
             opts["dims"] = _parse_dims(raw)
-    if input_type in ("video", "audio") and fmt not in _NO_PROCESS:
+    if input_type in ("video", "audio", "url") and fmt not in _NO_PROCESS:
         raw = input("  Start time [0]: ").strip()
         opts["trim_start"] = raw if raw else None
         dur_hint = ""
-        if input_path:
+        if input_path and input_type != "url":
             try:
                 from converters.video import _duration
                 d = _duration(input_path)
